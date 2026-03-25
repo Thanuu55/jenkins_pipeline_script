@@ -1,0 +1,305 @@
+pipeline{
+    agent any
+    stages{
+        stage("hello"){
+            steps{
+                echo "hello devops"
+            }
+        }
+    }
+}
+// -----------------------------------------------------------------------------------------------------------------------------------------
+// write a pipeline script to print the information like present working directory,uptime,current user,hostname,jenkins,jobname ,build id
+
+pipeline{
+    agent any{
+        stages{
+            stage("print information"){
+                steps{
+                    sh ""
+                    pwd
+                    uptime
+                    whoami
+                    hostname
+                    echo$JOB_NAME
+                    echo$BUILD_ID
+                    ""
+                }
+            }
+        }
+    }
+}
+
+// ----------------------------------------------------------------------------------------------------------------------------------------
+
+pipeline{
+    agent any
+    stages{
+        stage("print with script block"){
+            steps{
+                echo "am executed from script block"
+                script{
+                    echo "am executed from script block"
+                }
+            }
+        }
+    }
+}
+
+// -------------------------------------------------------------------------------------------------------------------------------------------
+
+// write a pipeline script to use with environment block
+
+pipeline{
+    agent any
+    environment{
+        batch='jenkins'
+        team='Devops'
+    }
+    stages{
+        stage("print the batch"){
+            steps{
+                echo "the batch name is:$batch"
+            }
+        }
+        stage("print the team name"){
+            steps{
+                echo "the team name is:$team"
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+// using environment variable
+
+pipeline{
+    agent any
+    stages{
+        stage('with environment'){
+            steps{
+                echo "jenkins jobname is:${env.JOB_NAME}"
+                echo "jenkins build is is:${env.BUILD}"
+            }
+        }
+        stage('without env'){
+            steps{
+                echo "the batch name is:$JOB_NAME"
+                echo "the batch name is:$BUILD_ID"
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+
+// post block as exception handling
+pipeline{
+    agent any
+    stages{
+        stage('print Devops'){
+            steps{
+                echo "hello devops"
+            }
+        }
+    }
+    post{
+        always{
+            echo "it will execute always"
+        }
+        success{
+            echo "build is success"
+        }
+        failure{
+            echo "build is failure"
+        }
+    }
+}
+// --------------------------------------------------------------------------------------------------------------
+
+// writing post block inside stage block
+
+pipeline{
+    agent any
+    stages{
+        stage('print devops'){
+            steps{
+                echo "hello devops"
+            }
+            post{
+                always{
+                    echo "it will execute always in the devops stage"
+                }
+                success{
+                    echo "build is success in devops stage"
+                }
+                failure{
+                    echo "build is failure in devops stage"
+                }
+            }
+        }
+    }
+}
+
+// --------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// Multiple stage block inside stages block
+
+pipeline{
+    agent any
+    stages{
+        stage('clean'){
+            steps{
+                echo "mvn clean"
+            }
+        }
+        stage('validate'){
+        steps{
+            echo "mvn validate"
+        }
+    }
+    stage('compile'){
+    steps{
+        echo "mvn compile"
+    }
+}
+    stage('package'){
+        steps{
+            echo "mvn package"
+            } 
+        }
+    }
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+
+pipeline{
+    agent any
+    stages{
+stage('github src'){
+    steps{
+        git branch:'main',url:'https://github.com/thanu55/jar_temp_jenkins.git'
+    }
+    post{
+        success{
+            echo "git pull success"
+        }
+        failure{
+            echo "git pull failure"
+                }
+            }
+        }
+    }
+}
+
+// -------------------------------------------------------------------------------------------------------------
+
+pipeline{
+    agent any
+    stages{
+        stage('clean'){
+            steps{
+                echo "mvn clean"
+            }
+        }
+        stage('validate'){
+            steps{
+                echo "mvn validate"
+            }
+        }
+        stages('compile'){
+            steps{
+                echo "mvn compile"
+            }
+        }
+        stage('package'){
+            steps{
+                echo "mvn package"
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+
+pipeline{
+    agent any
+    tools{
+        maven "maven"
+    }
+    stages{
+        stage('github src'){
+            steps{
+                git branch: 'main',url:'https://github.com/thanu55/jar_temp:jenkins.git'
+            }
+        }
+        stage("Build stage"){
+            steps{
+                sh "mvn clean package"
+            }
+        }
+    }
+    post{
+        success{
+            echo "Build success"
+        }
+        failure{
+            echo "Build failure"
+        }
+    }
+}
+
+// -------------------------------------------------------------------------------------------------------------------------------------
+
+pipeline{
+    agent{
+        label 'java_node'
+    }
+    tools{
+        maven 'maven'
+    }
+    stages{
+        stage('github src'){
+            steps{
+                git branch: 'main',url:'https://github.com/thanu55/jar_temp_jenkins.git'
+            }
+        }
+        stage("Build stage"){
+            steps{
+                sh 'mvn clean package'
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+
+pipeline{
+    agent any
+    tools{
+        maven 'maven'
+    }
+    stages{
+        stage('github src'){
+            steps{
+                git branch:'main',url:'https://github.com/thanu55/jar_temp_jenkins.git'
+            }
+        }
+        stage("Build parallel"){
+            parallel{
+                stage("build and test"){
+                    steps{
+                        sh 'mvn clean test'
+                    }
+                }
+                stage('build and package'){
+                    steps{
+                        sh 'mvn clean package'
+                    }
+                }
+            }
+        }
+    }
+}
+
